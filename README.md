@@ -1,3 +1,5 @@
+**Note:** Things are changing so fast that these skills have quickly become out of date. I'm currently working on something new to replace these.
+
 # skills
 
 Personal coding-agent skills I use to take an idea from rough notes to a merged pull request. Built for my own workflow (mostly around Linear and GitHub) and shared publicly for reference.
