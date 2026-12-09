@@ -20,13 +20,13 @@ Skip unnecessary ceremony on simple work. A small, contained bugfix needs a repr
 When given multiple Linear tickets, inspect all of them and their `blockedBy` relations before writing code:
 
 - **External blockers**: skip any ticket blocked by an open prerequisite outside the requested set and report the unmet dependency.
-- **Independent tickets**: ensure the parent checkout's `HEAD` is on the intended clean base branch before committing, then dispatch each ticket via T3 Code `delegate_task` (`isolation: "worktree"`). Brief each child to run the full `atl-ship` flow for its single ticket—authorizing its `atl-review` delegation, with no further ticket fan-out and no PR watching—and return its PR URL, head SHA, and check/review state.
-- **Dependent tickets (`blockedBy`)**: execute sequentially in dependency order, stacking each branch on its prerequisite branch and targeting that branch as the PR base. If a prerequisite bails, do not start its dependents.
+- **Independent units**: treat each standalone ticket—and each self-contained `blockedBy` chain—as one unit. While the parent checkout's `HEAD` is on the intended clean base branch (before starting any stacked work in the parent), dispatch independent tickets via T3 Code `delegate_task` (`isolation: "worktree"`). Brief each child to run the full `atl-ship` flow for its unit—authorizing its `atl-review` delegation, with no further ticket fan-out and no PR watching—and return its PR URL, head SHA, and check/review state.
+- **Dependent tickets (`blockedBy`)**: execute a chain sequentially in dependency order (in the parent or one dedicated worktree), stacking each branch on its prerequisite branch and targeting that branch as the PR base. If a prerequisite bails, do not start its dependents.
 - **Single ticket**: work directly in the current checkout when it is already on a clean, appropriate base; otherwise branch cleanly first.
 
 ## Execution
 
-1. **Analyze and claim.** Read the ticket, comments, and linked context. Link the issue (`link_issue` when supported) and move it through the team's in-progress → in-review states (if a state is missing, note it and continue). Read the repo's `AGENTS.md` and relevant code.
+1. **Analyze and claim.** Read the ticket, comments, and linked context. Link the issue (`link_issue` when supported) and move it to the team's in-progress state (if any workflow state is missing, note it and continue). Read the repo's `AGENTS.md` and relevant code.
 2. **Plan proportionally.** Confirm a minimal approach covering `Observable Outcomes` and respecting `Guardrails / Out of Scope`. For non-trivial work, identify affected boundaries and verification seams first.
 3. **Build.** For bugfixes, capture a failing reproduction before editing when practical. Keep diffs tightly scoped to existing patterns.
 4. **Verify.** Use the `atl-verify` skill with `Demo / How to Prove It` as the walkthrough (if unavailable, run the repo's static checks, boundary tests, and walkthrough, reporting observed evidence and anything unverified).
@@ -42,8 +42,8 @@ When given multiple Linear tickets, inspect all of them and their `blockedBy` re
    - Comment on the Linear ticket with a concise summary (PR link, key decisions, verification status, and merge order if stacked) and move it to the team's in-review state.
 7. **CI and PR feedback.**
    - Never poll (`sleep`, `gh --watch`, or loops). Launch or advance all eligible tickets first; from the top-level thread, call `watch_pull_request` on each PR with pending checks or reviews (including child PRs) and end your turn. Without a watch tool, report the PR URL and pending state and hand back. Unwatch before handing back once checks pass and feedback is clean, or on a bail.
-   - **Failed CI**: diagnose, fix, re-verify, and push within `atl-verify`'s per-failure fix cap.
-   - **Review comments**: evaluate like any review finding; batch accepted fixes, re-verify, push, and reply with dispositions within the post-PR cap.
+   - **Failed CI**: diagnose, fix, re-verify, push, and refresh PR verification evidence (within the per-failure fix cap).
+   - **Review comments**: evaluate like any review finding; batch accepted fixes, re-verify, push, reply with dispositions, and refresh PR Verification/Review sections (within the post-PR cap).
 
 ## Walk-Away Guardrails
 
@@ -52,4 +52,4 @@ When given multiple Linear tickets, inspect all of them and their `blockedBy` re
   - Missing credentials, secrets, or environment access you cannot obtain
   - Destructive, irreversible, or contradictory product requirements where guessing risks material harm
   - Broken upstream infrastructure or failing baseline checks outside your scope
-  - Hitting any loop cap: `atl-verify`'s per-failure fix cap (also applies to CI fixes), `atl-review`'s round cap, or max **2** post-PR feedback rounds.
+  - Hitting any loop cap: max **3** fix attempts per distinct failure class (`atl-verify` / CI), max **2** pre-PR review rounds (`atl-review`), or max **2** post-PR feedback rounds.
