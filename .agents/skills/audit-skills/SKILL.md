@@ -1,6 +1,7 @@
 ---
 name: audit-skills
 description: Audits the skills in this repository against the latest Claude Code, Codex, Antigravity, and T3 Code docs, changelogs, and built-in features, filing a Linear ticket when meaningful improvements or simplifications are found. Use on demand or on a recurring schedule inside this repo.
+disable-model-invocation: true
 ---
 
 # Audit Skills

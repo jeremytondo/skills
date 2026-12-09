@@ -1,6 +1,7 @@
 ---
 name: atl-ship
 description: Executes one or more shaped Linear tickets end-to-end through implementation, layered verification, tiered cross-model review, PR creation, and Linear updates. Use only when explicitly asked to ship or autonomously implement Linear tickets into PRs.
+disable-model-invocation: true
 ---
 
 # ATL Ship
