@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ship"
+  short_description: "Autonomously implement, verify, review, and PR Linear tickets"
+  default_prompt: "Use $ship to implement these Linear ticket(s) end-to-end with layered verification, tiered cross-model review, and a high-signal pull request."

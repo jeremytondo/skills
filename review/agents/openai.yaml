@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review"
+  short_description: "Run tiered, fresh-context cross-model code review"
+  default_prompt: "Use $review to run a fresh-context, tiered cross-model review of these changes against the requirements, auditing both code quality and verification rigor."

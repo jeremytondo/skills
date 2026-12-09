@@ -1,27 +1,40 @@
-**Note:** Things are changing so fast that these skills have quickly become out of date. I'm currently working on something new to replace these.
-
 # skills
 
-Personal coding-agent skills I use to take an idea from rough notes to a merged pull request. Built for my own workflow (mostly around Linear and GitHub) and shared publicly for reference.
+Lightweight, verification-first coding-agent skills built for modern frontier models running in T3 Code across multiple harnesses (Claude Code, Codex, and Antigravity/Gemini).
 
 ## Workflow
 
-Most work moves through these skills in order:
+Work moves through two core modes, backed by two reusable playbooks:
 
-```
-explore → create-brief → grill → create-spec → implement → pr-watch
+```text
+shape ──▶ ship
+            ├── verify
+            └── review
 ```
 
-| Skill | What it does |
-| --- | --- |
-| [`explore`](explore/SKILL.md) | Focuses an early product or engineering idea through a short guided discussion before writing a brief. |
-| [`create-brief`](create-brief/SKILL.md) | Turns notes or an explored idea into a plain-language brief and publishes it to Linear. |
-| [`grill`](grill/SKILL.md) | Walks through a plan or Linear ticket one question at a time to settle design branches, assumptions, and edge cases. |
-| [`create-spec`](create-spec/SKILL.md) | Synthesizes a completed grilling session into an implementation-ready spec on the same Linear ticket. |
-| [`to-prd`](to-prd/SKILL.md) | Synthesizes the current conversation straight into a PRD on the issue tracker without an interview. |
-| [`implement`](implement/SKILL.md) | Implements a Linear issue end-to-end—coding, review, pull request, summary, and ticket status update. |
-| [`pr-watch`](pr-watch/SKILL.md) | Watches a GitHub PR for review feedback, evaluates findings, applies fixes, and repeats until clean. |
+| Skill | Role | What it does |
+| --- | --- | --- |
+| [`shape`](shape/SKILL.md) | Interactive shaping | Explores the codebase first, clarifies product ambiguity and non-goals with you, splits larger asks into ~1-PR Linear tickets (`blockedBy` when stacked), and writes lightweight outcome-focused tickets. |
+| [`ship`](ship/SKILL.md) | Walk-away execution | Takes one or more Linear tickets through `Analyze → Plan → Build → Verify → Tiered Review → Decide/Fix → Re-verify → PR`, scaling ceremony to the task and isolating independent tickets in fresh worktrees. |
+| [`verify`](verify/SKILL.md) | Reusable playbook | Runs layered verification (fast static checks, proof-of-behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence alongside anything unverified. |
+| [`review`](review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements—auditing code quality and verification rigor—and records explicit `Fix` / `Won't fix` dispositions. |
+
+`verify` and `review` are composed automatically by `ship`, and can also be invoked standalone on any branch, diff, or PR.
+
+## Design Principles
+
+- **Principle-driven, not rigid:** Concise guidance that adapts to task size instead of heavy PRD templates or multi-stage waterfalls.
+- **Verification-first:** Proof of behavior and observed evidence over claims.
+- **T3 Code-native and harness-agnostic:** Uses portable `SKILL.md` frontmatter and model-family diversity via T3 Code orchestration and PR watch primitives—no hardcoded CLI commands, model version strings, or manual polling loops.
+- **Repo-agnostic:** Target repositories supply their own build, test, and boot commands via `AGENTS.md` and native tooling.
 
 ## Structure
 
-Each directory contains a `SKILL.md` (along with any supporting templates or agent metadata) following the standard `SKILL.md` front-matter format so coding agents can discover and invoke them directly.
+Each top-level directory follows the standard `<skill-name>/SKILL.md` discovery layout with optional harness metadata:
+
+```text
+<skill-name>/
+├── SKILL.md            # Portable skill instructions and YAML frontmatter
+└── agents/
+    └── openai.yaml     # Optional UI metadata for Codex discovery
+```
