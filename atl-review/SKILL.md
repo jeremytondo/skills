@@ -22,7 +22,7 @@ Choose the smallest tier that fits the change's risk:
 
 ## Cross-Model Delegation
 
-- Choose reviewers by **model-family diversity**, picking the latest frontier tier from a different family than the implementer at **high** reasoning/effort (avoid fast/lite tiers and low default effort). Preferred reviewers: latest **Opus**, **Fable**, or **Gemini Neon**. Never hardcode model version strings or shell out to provider CLIs.
+- Choose reviewers by **model-family diversity**, picking the latest frontier tier from a different family than the implementer at **high** reasoning/effort (avoid fast/lite tiers and low default effort). Preferred reviewers: latest **Fable** or **Gemini Neon**. Never hardcode model version strings or shell out to provider CLIs.
 - In T3 Code, call `orchestrator_capabilities` once to inspect available providers and models, then launch each reviewer via `delegate_task` (`role: "review"`, async so parallel lenses run concurrently).
 - **Fallback**: never silently substitute an unavailable user-requested provider or model; stop and report it. Otherwise, if no alternate model family is available, run a fresh-context subagent on the current provider (or a cold self-review) and note the missing cross-model coverage in the summary.
 
