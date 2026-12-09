@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify code, config, or documentation changes through layered checks—static analysis, behavior-focused tests, and live walkthroughs—and report concrete observed evidence rather than assumptions. Use standalone before finishing work or as part of ship.
+description: Verifies code, config, or documentation changes through static checks, proof-of-behavior tests, and live walkthroughs, reporting observed evidence and gaps. Use when asked to verify, test, or prove a change, before declaring work done, or before opening a PR.
 ---
 
 # Verify
@@ -13,27 +13,23 @@ Prove that a change satisfies its requirements through concrete, observed eviden
 - If a check or path cannot be verified in the current environment (missing credentials, external service, hardware/UI unavailable, no existing test harness), explicitly list it under **Unverified** with the reason. Never imply coverage you did not observe.
 - Never weaken assertions, skip failing tests, or silence linters to make a check pass.
 
-## Discover Repo Tooling First
-
-Do not assume a language, test runner, or build tool. Read the target repo's `AGENTS.md`, `README`, manifest files, and CI config to find its canonical lint, typecheck, build, test, and boot commands.
-
 ## Layered Approach
 
-Run every layer that applies, scaling depth to the risk and type of change:
+Use the repo's canonical lint, typecheck, build, test, and boot commands from `AGENTS.md`, manifests, and CI config—assume no language or tooling. Run every applicable layer, scaling depth to risk:
 
-1. **Fast static checks.** Run formatting, linting, typechecking, compilation/build, and structural validation (for docs, skills, or configs: frontmatter/YAML/JSON syntax, relative links, cross-references, and dead references).
+1. **Fast static checks.** Run formatting, linting, typechecking, compilation/build, and structural validation (e.g., frontmatter/YAML/JSON syntax, relative links, and cross-references).
 2. **Proof-of-behavior tests.**
-   - Anchor tests to acceptance criteria (`Observable Outcomes`) and **public boundaries** (API handlers, CLI commands, exported interfaces, user workflows)—not private implementation details or over-mocked internals.
+   - Anchor tests to `Observable Outcomes` and **public boundaries** (API handlers, CLI commands, exported interfaces, user workflows)—not private internals or over-mocked code.
    - **Repro-first for bugfixes**: whenever practical, reproduce the bug with a failing test or command *before* applying the fix, observe it fail for the expected reason, then re-run after the fix to prove it passes.
    - Prefer existing test suites and seams over creating new harnesses.
-   - For non-code changes (docs, prompts, skills, config), validate structure and walk through realistic scenarios instead of inventing synthetic unit tests.
+   - For non-code changes (docs, skills, prompts, config), validate structure and walk through realistic scenarios instead of inventing synthetic unit tests.
 3. **Live end-to-end walkthrough.**
-   - Exercise the real changed behavior end-to-end following the ticket's `Demo / How to Prove It` (run the built CLI, query the running endpoint, inspect rendered output, or walk the UI when browser/preview tools are appropriate).
+   - Exercise the real changed behavior end-to-end following `Demo / How to Prove It` (run the built CLI, query the running endpoint, inspect rendered output, or walk the UI when browser/preview tools are appropriate).
    - Check key failure and edge paths alongside the happy path.
 
 ## Bounded Fixing
 
-When verification fails, diagnose the root cause and fix it cleanly, then re-run affected layers. Cap fix attempts at **3** per distinct failure class; if still failing, stop and report the exact command, error output, and diagnosis.
+Diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class; if still failing, stop and report the exact command, error output, and diagnosis (under `ship`, this is a bail).
 
 ## Verification Report
 

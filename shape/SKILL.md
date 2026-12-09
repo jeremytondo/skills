@@ -1,6 +1,6 @@
 ---
 name: shape
-description: Interactively shape a rough idea, bug report, feature request, or existing Linear issue into one or more right-sized, outcome-focused Linear tickets ready for autonomous execution. Use when requirements, scope, or boundaries need clarification before building.
+description: Shapes a rough idea, bug report, feature request, or existing Linear issue into right-sized, outcome-focused Linear tickets. Use when asked to scope a feature, clarify requirements, write or split Linear tickets, or prepare work for autonomous execution.
 ---
 
 # Shape
@@ -9,16 +9,13 @@ Turn an idea, request, or rough Linear issue into clear, right-sized Linear tick
 
 ## Process
 
-1. **Explore the codebase first.** Read the relevant code, docs, `AGENTS.md`, and any referenced Linear issues before asking questions. Finding facts in the repo or issue tracker is your job—never ask the user for something you can verify yourself.
-2. **Resolve product ambiguity, not implementation trivia.** Run a brief, high-signal back-and-forth (usually 1–3 rounds) to align on what materially affects the outcome:
-   - Desired user-visible behavior and important edge cases
-   - Explicit non-goals and boundaries
-   - How to prove the change works
-   Keep questions short and concrete. Offer a recommendation and tradeoffs rather than open-ended questionnaires, and surface contradictions when the codebase disagrees with an assumption. If the request is already unambiguous, confirm the scope briefly and write the ticket.
-3. **Split larger asks into right-sized tickets.** Aim for **~1 ticket = 1 independently verifiable PR**.
-   - Split multi-part work along clean behavioral or architectural seams so each PR can be reviewed and verified on its own.
-   - Link sequential or stacked tickets in Linear with `blockedBy` dependencies. Leave independent tickets unblocked so `ship` can run them in parallel worktrees.
-4. **Write outcome-focused tickets.** Use plain, direct language anchored to observable behavior—avoid rigid PRDs, exhaustive user-story lists, implementation step lists, or brittle file paths. Include four concise sections:
+1. **Explore the codebase first.** Read the relevant code, docs, `AGENTS.md`, and any referenced Linear issues before asking questions. Never ask the user what you can verify yourself.
+2. **Resolve product ambiguity, not implementation trivia.** Run a brief, high-signal back-and-forth (usually 1–3 rounds) on what materially affects the outcome: user-visible behavior, important edge cases, explicit non-goals, and how to prove the change works. Keep questions short and concrete, offer recommendations with tradeoffs, and surface contradictions with the codebase. If the request is already unambiguous, confirm scope briefly and write the ticket.
+3. **Split larger asks into right-sized tickets.** Aim for **~1 ticket = 1 independently verifiable PR**. Split along clean behavioral or architectural seams. Link sequential or stacked tickets in Linear with `blockedBy` dependencies; leave independent tickets unblocked so `ship` can run them in parallel worktrees.
+4. **Write outcome-focused tickets** using the Ticket Format below. Use plain, direct language anchored to observable behavior—no PRDs, exhaustive user-story lists, step-by-step plans, or brittle file paths.
+5. **Publish to Linear.** If shaping an existing ticket, update its description in place and create linked follow-up tickets if splitting; otherwise create new ticket(s) in the right team/project with any `blockedBy` relations. Return the ticket key(s), links, and dependency order, and note that they are ready for `ship`.
+
+## Ticket Format
 
 ```markdown
 ## Goal
@@ -38,9 +35,4 @@ What changes and why (1–3 sentences).
 The checks, tests, or end-to-end walkthrough that prove the ticket is done.
 ```
 
-Omit empty filler. Only inline a small schema, type shape, or contract when prose alone would leave genuine ambiguity.
-
-5. **Publish to Linear.**
-   - If shaping an existing ticket, update its description in place (preserving title, project, and comments unless asked otherwise) and create linked follow-up tickets if splitting.
-   - If starting fresh, check for duplicates before creating new tickets in the appropriate team/project, and wire any `blockedBy` relations.
-   - Return the ticket key(s), links, and dependency order, and note that they are ready for `ship`.
+Keep every section short; inline a schema, type shape, or contract only when prose alone would leave real ambiguity.

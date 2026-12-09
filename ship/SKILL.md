@@ -1,13 +1,11 @@
 ---
 name: ship
-description: Autonomously execute one or more Linear tickets from analysis through implementation, layered verification, tiered cross-model review, pull request creation, and Linear status updates. Use for walk-away implementation of shaped tickets.
+description: Executes one or more shaped Linear tickets end-to-end through implementation, layered verification, tiered cross-model review, PR creation, and Linear updates. Use only when explicitly asked to ship or autonomously implement Linear tickets into PRs.
 ---
 
 # Ship
 
-Execute one or more Linear tickets end-to-end—scaling ceremony to the task—and deliver verified, reviewed pull request(s) with clear evidence.
-
-Composes [`verify`](../verify/SKILL.md) for verification and [`review`](../review/SKILL.md) for cross-model code review.
+Execute Linear ticket(s) end-to-end and deliver verified, reviewed pull request(s) with clear evidence.
 
 ## Flow
 
@@ -21,50 +19,37 @@ Skip unnecessary ceremony on simple work. A small, contained bugfix needs a repr
 
 When given multiple Linear tickets, inspect all of them and their `blockedBy` relations before writing code:
 
-- **External blockers**: if a ticket is blocked by an open prerequisite outside the requested set, skip it and report the unmet dependency.
-- **Independent tickets**: run each from a clean base branch in a fresh context with an isolated checkout so branches and context never bleed across tickets. In T3 Code, dispatch independent `delegate_task` children (`isolation: "worktree"`) before making commits in the parent checkout—since worktree delegation branches from the parent commit. Either authorize each child to run [`review`](../review/SKILL.md) or run [`review`](../review/SKILL.md) from the parent once the child returns. Each child reports its PR URL, head SHA, and check/review state; do not poll—let async completions wake you.
-- **Dependent tickets (`blockedBy`)**: execute sequentially in dependency order. Stack each branch on top of its prerequisite branch and target that prerequisite branch as the PR base. If a prerequisite stops on a hard blocker, do not start its dependents.
-- **Single ticket**: execute directly in the current checkout when it is already on a clean, appropriate base; otherwise branch cleanly first.
+- **External blockers**: skip any ticket blocked by an open prerequisite outside the requested set and report the unmet dependency.
+- **Independent tickets**: ensure the parent checkout's `HEAD` is on the intended clean base branch before committing, then dispatch each ticket via T3 Code `delegate_task` (`isolation: "worktree"`). Brief each child to run the full `ship` flow for its single ticket—authorizing its `review` delegation, with no further ticket fan-out and no PR watching—and return its PR URL, head SHA, and check/review state.
+- **Dependent tickets (`blockedBy`)**: execute sequentially in dependency order, stacking each branch on its prerequisite branch and targeting that branch as the PR base. If a prerequisite bails, do not start its dependents.
+- **Single ticket**: work directly in the current checkout when it is already on a clean, appropriate base; otherwise branch cleanly first.
 
 ## Execution
 
-1. **Analyze and claim.** Read the Linear ticket, its comments, and linked context. Link the issue to the thread when supported (e.g., T3 Code `link_issue`) and move it to the team's in-progress state (if no matching state exists, note it and continue). Read the target repo's `AGENTS.md` and relevant code to learn local conventions and canonical build, test, and boot commands.
-2. **Plan proportionally.** Confirm a minimal approach that satisfies every item in `Observable Outcomes` and respects `Guardrails / Out of Scope`. For non-trivial work, identify the affected boundaries and verification seams before editing.
-3. **Build (repro-first for bugfixes).** For bugfixes, capture a failing reproduction test or command before editing when practical so you prove the fix catches the bug. Implement cleanly following existing repository patterns and keep diffs tightly scoped—avoid unrelated refactors or speculative abstractions.
-4. **Verify.** Follow [`verify`](../verify/SKILL.md): run fast static checks, behavior-focused tests (including re-running any bugfix repro against the final change), and a live walkthrough matching `Demo / How to Prove It`.
-5. **Review and refine.** Follow [`review`](../review/SKILL.md): choose a review tier by risk, run fresh-context cross-model review when warranted, evaluate findings with authorial judgment, apply accepted fixes directly, and **re-verify** after your final edit.
+1. **Analyze and claim.** Read the ticket, comments, and linked context. Link the issue (`link_issue` when supported) and move it through the team's in-progress → in-review states (if a state is missing, note it and continue). Read the repo's `AGENTS.md` and relevant code.
+2. **Plan proportionally.** Confirm a minimal approach covering `Observable Outcomes` and respecting `Guardrails / Out of Scope`. For non-trivial work, identify affected boundaries and verification seams first.
+3. **Build.** For bugfixes, capture a failing reproduction before editing when practical. Keep diffs tightly scoped to existing patterns.
+4. **Verify.** Use the `verify` skill with `Demo / How to Prove It` as the walkthrough (if unavailable, run the repo's static checks, boundary tests, and walkthrough, reporting observed evidence and anything unverified).
+5. **Review.** Use the `review` skill (if unavailable, run a fresh-context cross-model review scaled to risk and re-verify after fixes).
 6. **Publish PR and update Linear.**
-   - Push the branch and open the PR using the harness's native PR tools when available (e.g., T3 Code `pull_request_create`, which pushes and links automatically) or `gh` (linking the PR to the thread afterward).
-   - Write a high-signal PR description containing:
+   - Open the PR with the harness's native PR tool (else `gh`, then link it).
+   - Write a high-signal PR description:
      - **Summary**: what changed, why, and the Linear ticket reference.
-     - **Decisions**: reasonable implementation choices or assumptions made autonomously.
-     - **Verification**: exact commands/walkthroughs run, observed outcomes, and anything explicitly unverified.
-     - **Review Dispositions**: review tier and model diversity used, fixes applied, and declined findings with rationale.
-     - **Stack / Merge Order**: when part of dependent PRs, the base branch and merge sequence.
-   - Comment on the Linear ticket with a concise summary (PR link, key decisions, verification status, and merge order if stacked) and move it to the team's in-review state (or report if unavailable and continue).
-7. **CI and PR feedback (no manual polling).**
-   - Never run manual polling loops (`sleep`, `gh --watch`, or shell loops).
-   - Launch or advance all eligible tickets before ending your turn to wait on watches. Collect each child PR's reported check/review state and link or watch child PRs from the parent thread.
-   - In T3 Code, when acting as a top-level thread and CI checks or reviews are pending, call `watch_pull_request` and end your turn to wait reactively. (Delegated children never watch; they return their PR URL, head SHA, and current state to the parent.)
-   - On failed CI checks, diagnose the failure, fix cleanly, re-verify, and push (within the verification/CI fix cap). On PR review feedback, evaluate each comment like any review finding: batch accepted fixes, re-verify, push, and reply with dispositions (within the post-PR review cap). Unwatch before handing back to the user once checks pass and feedback is clean, or when a loop cap is reached.
+     - **Decisions**: autonomous implementation choices or assumptions.
+     - **Verification**: `verify`'s report, including anything unverified.
+     - **Review**: `review`'s summary (tier, model families, dispositions).
+     - **Stack / Merge Order**: base branch and merge sequence when stacked.
+   - Comment on the Linear ticket with a concise summary (PR link, key decisions, verification status, and merge order if stacked) and move it to the team's in-review state.
+7. **CI and PR feedback.**
+   - Never poll (`sleep`, `gh --watch`, or loops). Launch or advance all eligible tickets first; from the top-level thread, call `watch_pull_request` on each PR with pending checks or reviews (including child PRs) and end your turn. Without a watch tool, report the PR URL and pending state and hand back. Unwatch before handing back once checks pass and feedback is clean, or on a bail.
+   - **Failed CI**: diagnose, fix, re-verify, and push within `verify`'s per-failure fix cap.
+   - **Review comments**: evaluate like any review finding; batch accepted fixes, re-verify, push, and reply with dispositions within the post-PR cap.
 
 ## Walk-Away Guardrails
 
-### Decide vs. Bail
-
-- **Decide and keep moving** on ordinary implementation choices (internal structure, naming, minor copy/UI details, conventional defaults). Record notable choices in the PR description.
-- **Bail** (stop cleanly—or open a **draft PR** preserving completed work and detailing the blocker) only on hard blockers:
+- **Decide and continue** on ordinary implementation choices (naming, internal structure, minor copy/UI details, conventional defaults) and note them in the PR.
+- **Bail** = open a **draft PR** preserving completed work (or stop at a clean commit if nothing is ready to push), stating the blocker and exact remaining failures or open findings. Bail only on:
   - Missing credentials, secrets, or environment access you cannot obtain
   - Destructive, irreversible, or contradictory product requirements where guessing risks material harm
   - Broken upstream infrastructure or failing baseline checks outside your scope
-  - Hitting a loop cap without convergence
-
-### Hard Loop Caps
-
-Never silently restart a loop after hitting its bound:
-
-- **Verification / CI fixes**: max **3** targeted attempts per distinct failure class.
-- **Pre-PR cross-model review rounds**: max **2** rounds.
-- **Post-PR review feedback rounds**: max **2** rounds after opening the PR.
-
-When a cap is hit, stop, preserve a clean committed state (or draft PR), and report the exact remaining failure or open findings.
+  - Hitting any loop cap: `verify`'s per-failure fix cap (also applies to CI fixes), `review`'s round cap, or max **2** post-PR feedback rounds.
