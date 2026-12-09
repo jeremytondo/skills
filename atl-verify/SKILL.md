@@ -1,9 +1,9 @@
 ---
-name: verify
+name: atl-verify
 description: Verifies code, config, or documentation changes through static checks, proof-of-behavior tests, and live walkthroughs, reporting observed evidence and gaps. Use when asked to verify, test, or prove a change, before declaring work done, or before opening a PR.
 ---
 
-# Verify
+# ATL Verify
 
 Prove that a change satisfies its requirements through concrete, observed evidence before claiming it is done.
 
@@ -29,7 +29,7 @@ Use the repo's canonical lint, typecheck, build, test, and boot commands from `A
 
 ## Bounded Fixing
 
-Diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class; if still failing, stop and report the exact command, error output, and diagnosis (under `ship`, this is a bail).
+Diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class; if still failing, stop and report the exact command, error output, and diagnosis (under `atl-ship`, this is a bail).
 
 ## Verification Report
 

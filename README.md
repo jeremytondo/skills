@@ -2,24 +2,26 @@
 
 Lightweight, verification-first coding-agent skills built for modern frontier models running in T3 Code across multiple harnesses (Claude Code, Codex, and Antigravity/Gemini).
 
+Skills use the `atl-` prefix to group cleanly in autocomplete and avoid colliding with built-in harness commands (such as Claude Code's `/ship`, `/verify`, and `/review` or Codex's `/review`).
+
 ## Workflow
 
 Work moves through two core modes, backed by two reusable playbooks:
 
 ```text
-shape ──▶ ship
-            ├── verify
-            └── review
+atl-shape ──▶ atl-ship
+                ├── atl-verify
+                └── atl-review
 ```
 
 | Skill | Role | What it does |
 | --- | --- | --- |
-| [`shape`](shape/SKILL.md) | Interactive shaping | Explores the codebase first, clarifies product ambiguity and non-goals with you, splits larger asks into ~1-PR Linear tickets (`blockedBy` when stacked), and writes lightweight outcome-focused tickets. |
-| [`ship`](ship/SKILL.md) | Walk-away execution | Takes Linear ticket(s) through build, verification, tiered cross-model review, and PR creation, scaling ceremony to the task and isolating independent tickets in fresh worktrees. |
-| [`verify`](verify/SKILL.md) | Reusable playbook | Runs layered verification (static checks, proof-of-behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence alongside anything unverified. |
-| [`review`](review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements—auditing code quality and verification rigor—and records explicit `Fix` / `Won't fix` dispositions. |
+| [`atl-shape`](atl-shape/SKILL.md) | Interactive shaping | Explores the codebase first, clarifies product ambiguity and non-goals with you, splits larger asks into ~1-PR Linear tickets (`blockedBy` when stacked), and writes lightweight outcome-focused tickets. |
+| [`atl-ship`](atl-ship/SKILL.md) | Walk-away execution | Takes Linear ticket(s) through build, verification, tiered cross-model review, and PR creation, scaling ceremony to the task and isolating independent tickets in fresh worktrees. |
+| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs layered verification (static checks, proof-of-behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence alongside anything unverified. |
+| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements—auditing code quality and verification rigor—and records explicit `Fix` / `Won't fix` dispositions. |
 
-`verify` and `review` are composed by `ship` and can also be invoked standalone on any branch, diff, or PR. Each skill degrades cleanly if installed individually.
+`atl-verify` and `atl-review` are composed by `atl-ship` and can also be invoked standalone on any branch, diff, or PR. Each skill degrades cleanly if installed individually.
 
 ## Design Principles
 
@@ -33,7 +35,7 @@ shape ──▶ ship
 Each top-level directory follows the standard `<skill-name>/SKILL.md` discovery layout with optional harness metadata:
 
 ```text
-<skill-name>/
+atl-<skill>/
 ├── SKILL.md            # Portable skill instructions and YAML frontmatter
 └── agents/
     └── openai.yaml     # Optional UI metadata and invocation policy for Codex

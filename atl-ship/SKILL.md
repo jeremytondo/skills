@@ -1,9 +1,9 @@
 ---
-name: ship
+name: atl-ship
 description: Executes one or more shaped Linear tickets end-to-end through implementation, layered verification, tiered cross-model review, PR creation, and Linear updates. Use only when explicitly asked to ship or autonomously implement Linear tickets into PRs.
 ---
 
-# Ship
+# ATL Ship
 
 Execute Linear ticket(s) end-to-end and deliver verified, reviewed pull request(s) with clear evidence.
 
@@ -20,7 +20,7 @@ Skip unnecessary ceremony on simple work. A small, contained bugfix needs a repr
 When given multiple Linear tickets, inspect all of them and their `blockedBy` relations before writing code:
 
 - **External blockers**: skip any ticket blocked by an open prerequisite outside the requested set and report the unmet dependency.
-- **Independent tickets**: ensure the parent checkout's `HEAD` is on the intended clean base branch before committing, then dispatch each ticket via T3 Code `delegate_task` (`isolation: "worktree"`). Brief each child to run the full `ship` flow for its single ticket—authorizing its `review` delegation, with no further ticket fan-out and no PR watching—and return its PR URL, head SHA, and check/review state.
+- **Independent tickets**: ensure the parent checkout's `HEAD` is on the intended clean base branch before committing, then dispatch each ticket via T3 Code `delegate_task` (`isolation: "worktree"`). Brief each child to run the full `atl-ship` flow for its single ticket—authorizing its `atl-review` delegation, with no further ticket fan-out and no PR watching—and return its PR URL, head SHA, and check/review state.
 - **Dependent tickets (`blockedBy`)**: execute sequentially in dependency order, stacking each branch on its prerequisite branch and targeting that branch as the PR base. If a prerequisite bails, do not start its dependents.
 - **Single ticket**: work directly in the current checkout when it is already on a clean, appropriate base; otherwise branch cleanly first.
 
@@ -29,20 +29,20 @@ When given multiple Linear tickets, inspect all of them and their `blockedBy` re
 1. **Analyze and claim.** Read the ticket, comments, and linked context. Link the issue (`link_issue` when supported) and move it through the team's in-progress → in-review states (if a state is missing, note it and continue). Read the repo's `AGENTS.md` and relevant code.
 2. **Plan proportionally.** Confirm a minimal approach covering `Observable Outcomes` and respecting `Guardrails / Out of Scope`. For non-trivial work, identify affected boundaries and verification seams first.
 3. **Build.** For bugfixes, capture a failing reproduction before editing when practical. Keep diffs tightly scoped to existing patterns.
-4. **Verify.** Use the `verify` skill with `Demo / How to Prove It` as the walkthrough (if unavailable, run the repo's static checks, boundary tests, and walkthrough, reporting observed evidence and anything unverified).
-5. **Review.** Use the `review` skill (if unavailable, run a fresh-context cross-model review scaled to risk and re-verify after fixes).
+4. **Verify.** Use the `atl-verify` skill with `Demo / How to Prove It` as the walkthrough (if unavailable, run the repo's static checks, boundary tests, and walkthrough, reporting observed evidence and anything unverified).
+5. **Review.** Use the `atl-review` skill (if unavailable, run a fresh-context cross-model review scaled to risk and re-verify after fixes).
 6. **Publish PR and update Linear.**
    - Open the PR with the harness's native PR tool (else `gh`, then link it).
    - Write a high-signal PR description:
      - **Summary**: what changed, why, and the Linear ticket reference.
      - **Decisions**: autonomous implementation choices or assumptions.
-     - **Verification**: `verify`'s report, including anything unverified.
-     - **Review**: `review`'s summary (tier, model families, dispositions).
+     - **Verification**: `atl-verify`'s report, including anything unverified.
+     - **Review**: `atl-review`'s summary (tier, model families, dispositions).
      - **Stack / Merge Order**: base branch and merge sequence when stacked.
    - Comment on the Linear ticket with a concise summary (PR link, key decisions, verification status, and merge order if stacked) and move it to the team's in-review state.
 7. **CI and PR feedback.**
    - Never poll (`sleep`, `gh --watch`, or loops). Launch or advance all eligible tickets first; from the top-level thread, call `watch_pull_request` on each PR with pending checks or reviews (including child PRs) and end your turn. Without a watch tool, report the PR URL and pending state and hand back. Unwatch before handing back once checks pass and feedback is clean, or on a bail.
-   - **Failed CI**: diagnose, fix, re-verify, and push within `verify`'s per-failure fix cap.
+   - **Failed CI**: diagnose, fix, re-verify, and push within `atl-verify`'s per-failure fix cap.
    - **Review comments**: evaluate like any review finding; batch accepted fixes, re-verify, push, and reply with dispositions within the post-PR cap.
 
 ## Walk-Away Guardrails
@@ -52,4 +52,4 @@ When given multiple Linear tickets, inspect all of them and their `blockedBy` re
   - Missing credentials, secrets, or environment access you cannot obtain
   - Destructive, irreversible, or contradictory product requirements where guessing risks material harm
   - Broken upstream infrastructure or failing baseline checks outside your scope
-  - Hitting any loop cap: `verify`'s per-failure fix cap (also applies to CI fixes), `review`'s round cap, or max **2** post-PR feedback rounds.
+  - Hitting any loop cap: `atl-verify`'s per-failure fix cap (also applies to CI fixes), `atl-review`'s round cap, or max **2** post-PR feedback rounds.
