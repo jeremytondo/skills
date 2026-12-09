@@ -24,7 +24,7 @@ Choose the smallest tier that fits the change's risk:
 
 - Choose reviewers by **model-family diversity** (e.g., Claude, GPT/Codex, Gemini). Never hardcode model version strings or shell out to provider CLIs.
 - In T3 Code, call `orchestrator_capabilities` once to inspect available providers and models, then launch each reviewer via `delegate_task` (`role: "review"`, async so parallel lenses run concurrently).
-- **Fallback**: if the user requested a specific provider or model that is unavailable, stop and report it rather than silently switching. Otherwise, if no alternate model family is available, run a fresh-context subagent on the current provider where harness rules permit (or a structured cold self-review) and note the missing cross-model coverage in the review summary.
+- **Fallback**: never silently substitute an unavailable user-requested provider or model; stop and report it. Otherwise, if no alternate model family is available, run a fresh-context subagent on the current provider (or a cold self-review) and note the missing cross-model coverage in the summary.
 
 ## Cold Review Brief
 
@@ -42,9 +42,9 @@ Treat reviewer feedback as **evidence to evaluate**, not instructions to obey. C
 - **Fix**: valid defect, risk, missing requirement, or clear simplification.
 - **Won't fix**: inaccurate, out of scope, stylistic churn, or worse tradeoff (with a brief technical rationale).
 
-Apply accepted fixes yourself only when you own the change (e.g., inside `atl-ship`) or when the user asks; otherwise report dispositions without editing. Surface any `Critical` finding marked `Won't fix` verbatim in the PR and Linear summary so a human reviews the call. After editing, re-run the `atl-verify` skill (or re-verify the final state directly if `atl-verify` is unavailable).
-
-Cap review-fix cycles at **2 rounds** (only run round 2 when fixes are non-trivial or introduce new risk; include round-1 findings and dispositions in the round-2 brief so the fresh reviewer can challenge them). If material issues remain unresolved after round 2, stop and report them (under `atl-ship`, this is a bail).
+- Edit only when you own the change (e.g., inside `atl-ship`) or the user asks; otherwise report dispositions without editing. After editing, re-run `atl-verify` (or re-verify the final state directly).
+- Surface any `Critical` finding marked `Won't fix` verbatim in the PR and Linear summary for human review.
+- Cap review-fix cycles at **2 rounds**. Skip round 2 if fixes are trivial; when running round 2, include round-1 findings and dispositions so the fresh reviewer can challenge them. If material issues remain after round 2, stop and report them.
 
 ## Review Summary
 

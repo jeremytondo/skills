@@ -20,7 +20,7 @@ Use the repo's canonical lint, typecheck, build, test, and boot commands from `A
 1. **Fast static checks.** Run formatting, linting, typechecking, compilation/build, and structural validation (e.g., frontmatter/YAML/JSON syntax, relative links, and cross-references).
 2. **Proof-of-behavior tests.**
    - Tie tests to `Observable Outcomes` and **public boundaries** (API handlers, CLI commands, exported interfaces, user workflows), not private internals or over-mocked code.
-   - **Repro-first for bugfixes**: whenever practical, reproduce the bug with a failing test or command *before* applying the fix, observe it fail for the expected reason, then re-run after the fix to prove it passes (if the fix is already applied, confirm the test fails against the base revision when practical).
+   - **Repro-first for bugfixes**: capture a failing test or command before fixing (or confirm it fails on the base revision if already fixed), then re-run to confirm it passes.
    - Prefer existing test suites and seams over creating new harnesses.
    - For non-code changes (docs, skills, prompts, config), validate structure and walk through realistic scenarios instead of inventing synthetic unit tests.
 3. **Live end-to-end walkthrough.**
@@ -30,7 +30,7 @@ Use the repo's canonical lint, typecheck, build, test, and boot commands from `A
 
 ## Bounded Fixing
 
-Diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class (**6** total); if still failing, stop and report the exact command, error output, and diagnosis (under `atl-ship`, this is a bail).
+Diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class (**6** total); if still failing, stop and report the exact command, error output, and diagnosis.
 
 ## Verification Report
 
