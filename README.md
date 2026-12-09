@@ -43,4 +43,4 @@ atl-<skill>/
 
 ## Maintenance
 
-This repository also includes a repo-local [`audit-skills`](.agents/skills/audit-skills/SKILL.md) skill (symlinked into `.claude/skills/audit-skills` for Claude Code) that checks the latest Claude Code, Codex, Antigravity, and T3 Code capabilities against these skills and files a Linear ticket in `SKI` when worthwhile additions, simplifications, or compatibility fixes are found. It can be run on demand or on a recurring T3 Code schedule.
+This repository also includes a repo-local [`audit-skills`](.agents/skills/audit-skills/SKILL.md) skill (discovered via `.agents/skills/` in Codex and Antigravity, and symlinked into `.claude/skills/audit-skills` for Claude Code) that checks the latest Claude Code, Codex, Antigravity, and T3 Code capabilities against these skills and files a Linear ticket in `SKI` when worthwhile additions, simplifications, or compatibility fixes are found. It can be run on demand or on a recurring T3 Code schedule.
