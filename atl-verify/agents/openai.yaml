@@ -1,0 +1,4 @@
+interface:
+  display_name: "ATL Verify"
+  short_description: "Run layered verification and report observed evidence"
+  default_prompt: "Use $atl-verify to run static checks, behavior-focused tests, and a live walkthrough for these changes, and report observed evidence plus anything unverified."

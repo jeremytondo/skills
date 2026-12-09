@@ -1,0 +1,6 @@
+interface:
+  display_name: "ATL Ship"
+  short_description: "Autonomously implement, verify, review, and PR Linear tickets"
+  default_prompt: "Use $atl-ship to implement these Linear ticket(s) end-to-end with layered verification, tiered cross-model review, and a clear pull request."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Audit Skills"
+  short_description: "Audit repo skills against latest harness features and file a Linear ticket"
+  default_prompt: "Use $audit-skills to audit this repo's skills against the latest Claude Code, Codex, Antigravity, and T3 Code capabilities, and file a Linear ticket in SKI if worthwhile updates are found."
+policy:
+  allow_implicit_invocation: false
