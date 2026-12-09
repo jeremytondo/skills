@@ -49,6 +49,7 @@ When given multiple Linear tickets, inspect all of them and their `blockedBy` re
 ## Walk-Away Guardrails
 
 - **Action boundaries**: never merge PRs, push to the default branch, or force-push shared branches.
+- **Expert advisor (optional)**: for a thorny architectural decision, subtle bug, or after 2 failed fix attempts on the same issue, you may consult a fresh read-only `delegate_task` on latest **Fable** at high effort (or **Gemini Neon** if already running Fable). Pass only the concrete problem, relevant code pointers, and options; evaluate its advice yourself.
 - **Decide and continue** on ordinary implementation choices (naming, internal structure, minor copy/UI details, conventional defaults) and note them in the PR.
 - **Bail** = open a **draft PR** preserving completed work (or stop at a clean commit if nothing is ready to push), stating the blocker and exact remaining failures or open findings. Bail only on:
   - Missing credentials, secrets, or environment access you cannot obtain
