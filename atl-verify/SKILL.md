@@ -7,6 +7,11 @@ description: Verifies code, config, or documentation changes through static chec
 
 Prove that a change satisfies its requirements through observed evidence before claiming it is done.
 
+## Execution Mode
+
+- **When delegated as a Verifier subagent (e.g., from `atl-ship`):** run directly, cold, and **read-only**—never edit repo code or delegate further. Run every applicable layer against the target checkout/worktree and return the Verification Report (including exact failing commands, output, and diagnosis so the orchestrator can route fixes back to the Builder).
+- **When invoked standalone by the user:** in T3 Code, prefer delegating verification to a fresh, read-only **Verifier** subagent (`delegate_task`, `role: "test"`, `isolation: "shared"`) on latest **Sonnet** via Claude (`claudeAgent`) at **high** effort (resolve via `orchestrator_capabilities`; never hardcode model versions or fall back to unlisted providers unless requested) so verification runs cold without prior conversation bias. Run directly if delegation is unavailable or the user explicitly asks to verify and fix inline.
+
 ## Core Rule: Evidence Over Claims
 
 - Never claim a check, test, or workflow passes unless you ran it against the **final state after your last edit** and observed the output.
@@ -30,7 +35,7 @@ Use the repo's canonical lint, typecheck, build, test, and boot commands from `A
 
 ## Bounded Fixing
 
-Diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class (**6** total); if still failing, stop and report the exact command, error output, and diagnosis.
+When authorized to edit (standalone mode when the user asks to fix failures), diagnose root causes and fix cleanly, then re-run every check you report. Cap fix attempts at **3** per distinct failure class (**6** total); if still failing, stop and report the exact command, error output, and diagnosis. When running as a delegated read-only Verifier, never edit—stop on failure and return the exact command, error output, and diagnosis.
 
 ## Verification Report
 

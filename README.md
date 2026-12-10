@@ -17,17 +17,29 @@ atl-shape --> atl-ship
 | Skill | Role | What it does |
 | --- | --- | --- |
 | [`atl-shape`](atl-shape/SKILL.md) | Interactive shaping | Explores the codebase first, clarifies product ambiguity and non-goals with you, splits larger asks into ~1-PR Linear tickets (`blockedBy` when stacked), and writes short outcome-focused tickets. |
-| [`atl-ship`](atl-ship/SKILL.md) | Walk-away execution | Takes Linear ticket(s) through build, verification, tiered cross-model review, and PR creation, scaling ceremony to the task and isolating independent tickets in fresh worktrees. |
-| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs layered verification (static checks, behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence along with anything unverified. |
-| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements, checking both code quality and test quality, and records explicit `Fix` or `Won't fix` dispositions. |
+| [`atl-ship`](atl-ship/SKILL.md) | Flat orchestrator execution | Orchestrates Builder (Opus), cold read-only Verifier (Sonnet), and tiered cold Reviewers (Gemini Neon + Opus) from one kickoff thread through PR creation and Linear updates, isolating independent tickets in fresh worktrees. |
+| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs cold, read-only layered verification (static checks, behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence along with anything unverified. |
+| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements (including holistic, adversarial/security, and simplicity lenses) and records explicit `Fix` or `Won't fix` dispositions. |
 
 `atl-verify` and `atl-review` are used by `atl-ship` and can also be run standalone on any branch, diff, or PR. Each skill works on its own if installed individually.
+
+## Model Roster
+
+Skills resolve latest model IDs dynamically via `orchestrator_capabilities` (no hardcoded version strings) and stay strictly within this approved roster unless explicitly overridden:
+
+| Role | Default Model | Effort |
+| --- | --- | --- |
+| **Orchestrator** | Current thread's model | — |
+| **Builder** | Latest **Opus** (`claudeAgent`) | high |
+| **Verifier** | Latest **Sonnet** (`claudeAgent`, cold & read-only) | high |
+| **Reviewers** | Latest **Gemini Neon** (`antigravity`, Full-Scope Holistic) + latest **Opus** (`claudeAgent`, Adversarial/Security & Simplicity) | high |
+| **Expert Advisor** *(optional)* | Latest **Fable** (`claudeAgent`), fallback **Gemini Neon** (`antigravity`) | high |
 
 ## Design Principles
 
 - **Principle-driven:** Short guidance that adapts to task size instead of heavy PRD templates or multi-stage waterfalls.
-- **Verification-first:** Proof of behavior and observed evidence over claims.
-- **T3 Code-native, harness-agnostic:** Portable `SKILL.md` frontmatter, model-family diversity, and reactive PR watching, with no hardcoded CLI commands, model versions, or polling loops.
+- **Orchestrator-driven & verification-first:** One flat orchestrator coordinates dedicated Builder, cold read-only Verifier, and cold Reviewer subagents, prioritizing observed evidence over claims.
+- **T3 Code-native, harness-agnostic:** Portable `SKILL.md` frontmatter, explicit role-to-model families (without hardcoded model versions), cross-family diversity anchored to the Builder, and reactive PR watching with no polling loops.
 - **Repo-agnostic:** Target repositories supply their own build, test, and boot commands via `AGENTS.md` and native tooling.
 
 ## Structure
