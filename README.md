@@ -17,7 +17,7 @@ atl-shape --> atl-ship
 | Skill | Role | What it does |
 | --- | --- | --- |
 | [`atl-shape`](atl-shape/SKILL.md) | Interactive shaping | Explores the codebase first, clarifies product ambiguity and non-goals with you, splits larger asks into ~1-PR Linear tickets (`blockedBy` when stacked), and writes short outcome-focused tickets. |
-| [`atl-ship`](atl-ship/SKILL.md) | Flat orchestrator execution | Orchestrates Builder (Opus), cold read-only Verifier (Sonnet), and tiered cold Reviewers (Gemini Neon + Opus) from one kickoff thread through PR creation and Linear updates, isolating independent tickets in fresh worktrees. |
+| [`atl-ship`](atl-ship/SKILL.md) | Flat orchestrator execution | Coordinates implementation, independent verification, tiered review, PR creation, and Linear updates from one kickoff thread. Isolates independent tickets in fresh worktrees. |
 | [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs cold, read-only layered verification (static checks, behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence along with anything unverified. |
 | [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements (including holistic, adversarial/security, and simplicity lenses) and records explicit `Fix` or `Won't fix` dispositions. |
 
@@ -25,15 +25,20 @@ atl-shape --> atl-ship
 
 ## Model Roster
 
-Skills resolve latest model IDs dynamically via `orchestrator_capabilities` (no hardcoded version strings) and stay strictly within this approved roster unless explicitly overridden:
+The kickoff thread orchestrates. An Astra or Opus kickoff keeps that model for implementation. Other kickoffs default to **Astra**. The Builder stays assigned through fixes. Explicit user choices take precedence.
 
-| Role | Default Model | Effort |
+Skills resolve model IDs and options via `orchestrator_capabilities` and use high effort for delegates. The actual Builder determines the defaults below.
+
+| Role | Astra builds | Opus builds |
 | --- | --- | --- |
-| **Orchestrator** | Current thread's model | — |
-| **Builder** | Latest **Opus** (`claudeAgent`) | high |
-| **Verifier** | Latest **Sonnet** (`claudeAgent`, cold & read-only) | high |
-| **Reviewers** | Latest **Gemini Neon** (`antigravity`, Full-Scope Holistic) + latest **Opus** (`claudeAgent`, Adversarial/Security & Simplicity) | high |
-| **Expert Advisor** *(optional)* | Latest **Fable** (`claudeAgent`), fallback **Gemini Neon** (`antigravity`) | high |
+| Routine verification | Sonnet | Sonnet |
+| Complex verification | Opus | Astra |
+| Holistic review | Opus | Astra |
+| Adversarial & security review | Gemini Neon | Gemini Neon |
+| Simplicity & maintainability review | Astra | Opus |
+| Optional expert advice | Fable, then Gemini Neon if unavailable | Fable, then Gemini Neon if unavailable |
+
+[`atl-verify`](atl-verify/SKILL.md) uses one fresh Verifier per pass. Sonnet and Opus share the Claude family. When the proof requires substantial judgment, choose a Verifier from a different family. [`atl-review`](atl-review/SKILL.md) selects lenses by risk and always uses a different family for delegated holistic review. PRs record the models used and the revision verified.
 
 ## Design Principles
 
