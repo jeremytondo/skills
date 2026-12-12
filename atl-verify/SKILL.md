@@ -10,10 +10,19 @@ Prove that a change satisfies its requirements through observed evidence before 
 ## Execution Mode
 
 - **When delegated as a Verifier subagent (e.g., from `atl-ship`):** run directly, cold, and **read-only**—never edit repo code or delegate further. Run every applicable layer against the target checkout/worktree and return the Verification Report (including exact failing commands, output, and diagnosis so the orchestrator can route fixes back to the Builder).
-- **When invoked standalone by the user:** in T3 Code, prefer delegating verification to a fresh, read-only **Verifier** subagent (`delegate_task`, `role: "test"`, `isolation: "shared"`) on latest **Sonnet** via Claude (`claudeAgent`) at **high** effort (resolve via `orchestrator_capabilities`; never hardcode model versions or fall back to unlisted providers unless requested) so verification runs cold without prior conversation bias. Run directly if delegation is unavailable or the user explicitly asks to verify and fix inline.
+- **When orchestrating** (standalone or in `atl-ship`), launch one fresh, read-only Verifier per pass (`delegate_task`, `role: "test"`, `isolation: "shared"`). For standalone checks, run directly if delegation is unavailable or the user asks to verify and fix inline. Disclose inline verification.
+
+## Choosing the Verifier
+
+Use the latest approved model at **high** effort. Resolve IDs and options via `orchestrator_capabilities` once per thread. Honor explicit overrides and report unavailable selections without silently substituting another model.
+
+- **Routine** — Use **Sonnet** via Claude (`claudeAgent`) for established checks, reproducible bugs, and walkthroughs with clear expected results. This includes Opus builds. Sonnet is a different model in the same Claude family.
+- **Complex** — When proof requires devising a new test strategy, reproducing an intermittent race, or reconciling conflicting evidence, choose a different family from the actual Builder. Use **Opus** via Claude for OpenAI builds and **Astra** via Codex (`codex`) otherwise. Choose directly when complexity is clear up front. Escalate a routine pass once if evidence remains ambiguous. Send ordinary failures to the Builder.
+- **Other Builders** — If Sonnet built the change, use Astra even for routine checks. If the Builder is unknown, use Sonnet for routine checks and Astra for complex ones. Disclose that independence is unconfirmed in that case.
 
 ## Core Rule: Evidence Over Claims
 
+- Check the target checkout's HEAD and working tree before and after verification when using Git. If the expected commit differs, unexpected edits are present, or the target changes during checks, report the mismatch and withhold a pass until the intended state is verified.
 - Never claim a check, test, or workflow passes unless you ran it against the **final state after your last edit** and observed the output.
 - If a check or path cannot be verified in the current environment (missing credentials, external service, hardware/UI unavailable, no existing test harness), list it under **Unverified** with the reason. Never imply coverage you did not observe.
 - Never weaken assertions, skip failing tests, or silence linters to make a check pass.
@@ -41,6 +50,7 @@ When authorized to edit (standalone mode when the user asks to fix failures), di
 
 Summarize results briefly so they can be dropped directly into a PR description or reply:
 
+- **Verified state** — Identify the revision checked (SHA and any intended uncommitted changes), Verifier model, and any escalation or limits on independence.
 - **Outcome Coverage**: one line per `Observable Outcome` (when a ticket/spec exists), marked `Verified (<evidence>)` or `Unverified (<why>)`.
 - **Checks & Tests**: exact command(s) run and observed result (pass/fail, relevant counts).
 - **Walkthrough / Demo**: scenario(s) exercised and observed behavior.
