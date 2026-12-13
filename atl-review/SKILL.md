@@ -56,7 +56,13 @@ Treat reviewer feedback as **evidence to evaluate**, not instructions to obey. C
 
 - Edit only when you own the change (e.g., inside `atl-ship`) or the user asks; otherwise report dispositions without editing. When orchestrating, you may apply small, localized fixes directly and route non-trivial or worktree fixes back to a Builder subagent. After editing, re-run `atl-verify` (with a fresh Verifier subagent when orchestrating) before moving on.
 - Surface any `Critical` finding marked `Won't fix` verbatim in the PR and Linear summary for human review.
-- Cap review-fix cycles at **2 rounds**. After non-trivial fixes, give a fresh reviewer the updated diff, evidence and prior findings with dispositions to challenge. If material issues remain after round 2, stop and report them.
+
+## Review Rounds
+
+- Allow up to **3 rounds**, counting the initial review as round 1. Parallel reviewers on the same build count as one round. For each re-check, give fresh reviewers the updated diff, verification evidence and prior findings with dispositions to challenge.
+- Start another round only to address **Critical** or **Major** findings. Minor findings alone never trigger another round. Stop early and report blockers if repeated fixes make no progress.
+- For **High-risk** changes only, allow a **fourth and final round** if round 3 confirmed earlier fixes and fewer blockers remain than after round 2. Focus this round on the remaining blockers, their fixes and possible regressions.
+- If blockers remain at the limit, stop and report them. Hold the merge recommendation.
 
 ## Review Summary
 

@@ -44,4 +44,5 @@ Read all requested tickets, comments, linked context and `AGENTS.md` before disp
   - Missing credentials, secrets, or environment access you cannot obtain
   - Destructive, irreversible, or contradictory product requirements where guessing risks real harm
   - Broken upstream infrastructure or failing baseline checks outside your scope
-  - Hitting any loop cap: max **3** fix attempts per distinct failure class (**6** total across `atl-verify` / CI), max **2** pre-PR review rounds (`atl-review`), or max **2** post-PR feedback rounds.
+  - Unresolved blockers when `atl-review` stops for lack of progress or reaches its pre-PR limit. Allow up to **3 rounds**, with a focused **fourth round** only for high-risk changes that meet the progress criteria in `atl-review`. Minor findings alone never extend review or trigger a bail.
+  - Unresolved failures after **3** fix attempts per distinct failure class (**6** total across `atl-verify` / CI), or unresolved blockers after **2** post-PR feedback rounds.
