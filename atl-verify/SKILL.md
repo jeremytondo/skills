@@ -44,7 +44,7 @@ Use the repo's canonical lint, typecheck, build, test, and boot commands from `A
 3. **Live end-to-end walkthrough.**
    - Exercise the real changed behavior end-to-end following `Demo / How to Prove It` (run the built CLI, query the running endpoint, inspect rendered output, or walk the UI when browser/preview tools are appropriate).
    - Run walkthroughs only against local, dev, or sandbox environments. Never trigger production or real external side effects; list those under **Unverified**.
-   - Check key failure and edge paths alongside the happy path.
+   - Follow the change through downstream callers, including failures and edge cases. For related changes, run the shared demo on the combined build. Check new and released components together when they can ship separately.
 
 ## Bounded Fixing
 
@@ -54,8 +54,8 @@ When authorized to edit (standalone mode when the user asks to fix failures), di
 
 Summarize results briefly so they can be dropped directly into a PR description or reply:
 
-- **Verified state** — Identify the revision checked (SHA and any intended uncommitted changes), Verifier model, and any escalation or limits on independence.
-- **Outcome Coverage**: one line per `Observable Outcome` (when a ticket/spec exists), marked `Verified (<evidence>)` or `Unverified (<why>)`.
+- **Verified state** — Record the checked SHA, intended local edits, Verifier model and any escalation or limits on independence. For combined builds, confirm and list the base and each included head.
+- **Outcome Coverage**: one line per outcome, including any shared goal, marked `Verified (<evidence>)` or `Unverified (<why>)`.
 - **Checks & Tests**: exact command(s) run and observed result (pass/fail, relevant counts).
 - **Walkthrough / Demo**: scenario(s) exercised and observed behavior.
 - **Unverified**: anything that could not be verified and why (or `None`).

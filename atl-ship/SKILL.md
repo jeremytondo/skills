@@ -6,57 +6,34 @@ disable-model-invocation: true
 
 # ATL Ship
 
-Execute Linear ticket(s) end-to-end using a **single flat orchestrator** pattern and deliver verified, reviewed pull request(s) with clear evidence.
+The kickoff thread is the **sole Orchestrator**. Own the user’s goal through delivery. Delegate implementation, verification and review directly. Only the Orchestrator publishes PRs, updates Linear and watches checks.
 
-## Orchestrator Pattern & Model Roster
-
-The kickoff thread is the **sole Orchestrator** for the entire run—even for multi-ticket fan-out (never spawn task-specific sub-orchestrators). The Orchestrator coordinates tickets, branches/worktrees, delegates all build, verification, and review work to subagents, evaluates review findings, publishes PRs, updates Linear, and watches PRs. It may apply small, localized review fixes directly (per T3 Code rules), routing all implementation and non-trivial fixes to Builder subagents.
+## Model Roster
 
 Resolve exact model IDs and effort options via `orchestrator_capabilities` once per thread. Use **high** effort for delegated roles. Honor explicit user overrides. If a selected model is unavailable, report it without silently switching providers. Never hardcode versions or invoke provider CLIs.
 
 - **Builder** (`role: "implementation"`). Inherit the kickoff model for **Astra** via Codex (`codex`) or **Opus** via Claude (`claudeAgent`). Otherwise default to the latest **Astra** via Codex. Keep that selection for every ticket and fix round unless the user specifies otherwise.
-- **Verifier and Reviewers**. Before dispatch, use the actual Builder model for each ticket to select fresh, read-only delegates under `atl-verify` and `atl-review`. The Orchestrator makes these choices and launches the delegates directly.
+- **Verifier and Reviewers**. Select fresh, read-only delegates using the actual Builder and the rules in `atl-verify` and `atl-review`.
 
-## Flow
+## Scope and ownership
 
-```text
-Analyze -> Build -> Verify -> Tiered Review -> Decide/Fix -> Re-verify -> PR
-```
+Read all requested tickets, comments, linked context and `AGENTS.md` before dispatch. Give each agent the original goal, relevant requirements and its part in the end-to-end demo. Scale effort to risk. Keep small fixes light.
 
-Scale ceremony to risk: keep small fixes light (repro, fix, cold verify, light check); save deeper planning, walkthroughs, and multi-lens review for complex or risky tickets.
-
-## Multi-Ticket Strategy
-
-When given multiple Linear tickets, inspect all of them and their `blockedBy` relations before dispatching work. Keep **one flat Orchestrator** in the kickoff thread:
-
-- **External blockers**: skip any ticket blocked by an open prerequisite outside the requested set and report the unmet dependency.
-- **Independent tickets**: while the orchestrator `HEAD` is on the clean base branch (before any local stacked work), dispatch each independent ticket's **Builder** via `delegate_task` (`isolation: "worktree"`, `role: "implementation"`), capping concurrency (e.g., up to 3 at a time):
-  - Brief each Builder with the verbatim ticket, `AGENTS.md` pointers, guardrails, and required return fields (branch name, worktree path, head SHA, changed files, implementation decisions, and any blockers). Builders work in their assigned worktree and do not create PRs, watch PRs, or delegate further.
-  - Once a Builder commits, the **same Orchestrator** runs fresh read-only **Verifier** and **Reviewer** subagents (`isolation: "shared"`) pointed at that ticket's worktree path and `<base>..<branch>` diff.
-  - Route non-trivial fix rounds (verify failures, accepted review findings, CI/PR feedback) back to that ticket's Builder via `t3_thread_send` on its `childThreadId` so edits stay in its worktree (pass `freshContext: true` when a clean slate helps).
-  - Open each PR directly from the Orchestrator via `pull_request_create` (`head: "<branch>"`, `base: "<base>"`).
-- **Dependent tickets (`blockedBy`)**: execute a chain sequentially in dependency order, stacking each branch on its prerequisite branch and targeting that branch as the PR base. If a prerequisite bails, do not start its dependents.
-- **Single ticket**: prepare a clean ticket branch in the current checkout (when already on an appropriate clean base), then run Builder → Verifier → Reviewer(s) via `delegate_task` (`isolation: "shared"`).
+- **Shared behavior.** Check for shared contracts and callers even without `blockedBy`. Keep one Builder through fixes across related tickets and PRs. One PR can cover several tickets. Split a large change into reviewable PRs when useful.
+- **Independent work.** Run independent outcomes in parallel from the clean base using `delegate_task` with `isolation: "worktree"` (limit concurrency, e.g. three at once). For one outcome, use a clean branch in the current checkout with `isolation: "shared"`.
+- **Dependencies.** Work in prerequisite order. If stacking, base each branch and PR on its prerequisite. Report and skip work blocked by an open external dependency or a failed prerequisite.
+- **Handoff.** If the Builder changes, leave decisions and reasons, branches and SHAs, merge order and outstanding checks in the existing tickets or PRs so work can resume without chat history.
 
 ## Execution
 
-1. **Analyze and claim (Orchestrator).** Read the ticket, comments, and linked context. Link the issue (`link_issue` when supported) and move it to the team's in-progress state (if any workflow state is missing, note it and continue). Read the repo's `AGENTS.md` and relevant context needed to brief the Builder.
-2. **Build (Builder).** Delegate planning and implementation with the verbatim ticket, base/ticket branch, `AGENTS.md` pointers, and guardrails. Instruct the Builder to plan proportionally, capture a failing reproduction before editing for bugfixes when practical, write proof-of-behavior tests at public boundaries, keep diffs tightly scoped, commit its changes cleanly, and report decisions and commit/branch details. If an unshaped ticket lacks explicit outcomes or a demo, derive minimal ones and record them under **Decisions** (bail only if product intent is ambiguous).
-3. **Verify.** Commit any outstanding ticket fixes first. Delegate `atl-verify` with the ticket's `Observable Outcomes`, `Demo / How to Prove It`, checkout/worktree path, branch, and expected head SHA. Route failures with the exact command, output, and diagnosis to the Builder, then run a fresh Verifier within the fix cap. Re-verify after any change to the verified state, including review and CI fixes.
-4. **Review.** Run `atl-review` with the verbatim ticket, diff scope (`<base>..<branch>` and worktree path if any), and verification evidence for that revision. Evaluate findings yourself and assign `Fix` / `Won't fix`. Apply small localized fixes in the current checkout or route non-trivial or worktree fixes to the Builder. Repeat verification after fixes and run a second review for non-trivial fixes (two rounds maximum).
-5. **Publish PR and update Linear (Orchestrator).**
-   - Open the PR with the harness's native PR tool (`pull_request_create`, setting `head` and `base` for worktree or stacked branches; else `gh`, then link it).
-   - Write a clear, concise PR description:
-     - **Summary**: what changed, why, and the Linear ticket reference.
-     - **Decisions**: autonomous implementation choices or assumptions.
-     - **Execution** — Record the actual Builder, Verifier and reviewer models and effort by role or lens, including any escalation.
-     - **Verification** — Include the `atl-verify` report for the current PR head and any unverified outcomes.
-     - **Review**: `atl-review`'s summary (tier, lenses, dispositions).
-     - **Stack / Merge Order**: base branch and merge sequence when stacked.
-   - Comment on the Linear ticket with a brief summary (PR link, key decisions, verification status, and merge order if stacked) and move it to the team's in-review state.
-6. **CI and PR feedback (Orchestrator).**
-   - Never poll (`sleep`, `gh --watch`, loops). Advance all eligible tickets first, then from the top-level thread call `watch_pull_request` on each PR with pending checks or reviews and end your turn. Without a watch tool, report the PR URL and pending state and hand back. Unwatch before handback once clean or on bail.
-   - **Failed CI**: diagnose and route fixes to the Builder (`t3_thread_send` for worktree tickets, or a Builder `delegate_task` for the current checkout) within the fix cap. **Review comments**: evaluate like review findings, apply trivial local fixes directly or route accepted fixes to the Builder, and reply with dispositions (within the post-PR cap). After fixes, re-verify with a fresh Verifier, push, and refresh PR evidence.
+1. **Claim.** Link each eligible issue (`link_issue` when available) and move it to In Progress. If a workflow state is missing, note it and continue. Derive missing outcomes or demos from clear intent and record assumptions under **Decisions**.
+2. **Build.** Give the Builder (`role: "implementation"`) the verbatim tickets, branch and base, repo guidance and guardrails. Ask for a failing repro for bugs when practical, tests at public boundaries and focused commits. Have the Builder report branch, worktree, head SHA, changed files, decisions and blockers. Builders never delegate.
+3. **Verify.** For related PRs, assemble their committed heads in merge order on a clean local branch off the intended base. Reuse a stack tip that already represents that combination. Run `atl-verify` on the target checkout with the expected SHA, base, included heads, outcomes and demo. Withhold a pass on conflicts or missing pieces.
+4. **Review.** Run `atl-review` on the same build with the original request, all included tickets, base-to-head diff, merge order and verification evidence. Point both roles at the target checkout with `isolation: "shared"`. Evaluate findings and record dispositions.
+5. **Fix.** Send failures (command, output and diagnosis) and accepted findings back to the owning Builder via `t3_thread_send` on its `childThreadId`. You may fix small local issues directly. After changes, including CI fixes or rebases, rebuild as needed, re-verify and re-review affected paths and findings within the existing limits.
+6. **Publish and update Linear.** Open each PR with its intended head and base via `pull_request_create` (fallback: `gh`, then link it). Link the tickets each PR covers. Summarize changes, decisions, actual models and effort per role, verification evidence and gaps, review dispositions and merge order. Share the combined recommendation across related PRs. Comment on each ticket with PR links, decisions, verification and merge order. Move it to In Review and keep unfinished outcomes open across intermediate merges.
+7. **CI and PR feedback.** Evaluate comments like review findings, reply with dispositions and follow the same fix path. Push fixes and refresh PR evidence.
+   - Never poll. Advance all eligible work, then call `watch_pull_request` for pending checks or reviews from the kickoff thread and end the turn. Without a watch tool, report the PR URL and pending state. Unwatch before handback once clean or on bail.
 
 ## Walk-Away Guardrails
 

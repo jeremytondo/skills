@@ -11,7 +11,7 @@ If another agent launched you as a reviewer, review directly with your assigned 
 
 ## Risk-Based Tiers
 
-Choose the smallest tier that fits the change's risk:
+Choose the smallest tier that fits the cumulative risk. For a behavior spanning tickets or PRs, use at least Default and review the combined build once per round.
 
 - **Trivial (skip delegation)**: typos, tiny isolated doc/comment tweaks, or obvious one-line changes with negligible risk. Do a skeptical re-read of the diff and move on.
 - **Default (1–2 parallel cold reviewers)**: standard features, bugfixes, refactors, and config/skill changes:
@@ -42,9 +42,9 @@ Launch each reviewer via a new `delegate_task` (`role: "review"`, `isolation: "s
 
 Each reviewer starts cold: no parent conversation history, no implementer rationale, and no leading framing. Provide only:
 
-1. **Requirements**: the original Linear ticket or user acceptance criteria verbatim.
-2. **Scope**: how to inspect the diff (`<base>..<branch>`, changed files, and worktree path if applicable) and where to find the verification report, if available. Ask reviewers to map requirements to the diff and tests independently before reading the report. Treat its conclusions as claims to check.
-3. **Lens**: their assigned focus. Every lens audits code quality within its scope, and the Holistic/Adversarial lenses also audit verification quality (do the tests and Outcome Coverage mapping actually prove every acceptance criterion at public boundaries rather than mocking away reality?).
+1. **Requirements**: the original goal and all included tickets or user acceptance criteria verbatim.
+2. **Scope**: the full diff from the original base to the verified head, checkout path, proposed merge order and location of any verification report. Ask reviewers to map requirements to the diff and tests independently before reading the report. Treat its conclusions as claims to check.
+3. **Lens**: their assigned focus. Have the Holistic reviewer check interactions between changes, safety at each merge and whether earlier dismissals still hold. Every lens checks code quality. Holistic and Adversarial also check whether the tests and evidence prove the outcomes at public boundaries.
 4. **Bounds & Output**: instruct the reviewer to inspect directly without delegating or editing, and return prioritized findings (`Critical`, `Major`, `Minor`) with file/line references, failure mode, and suggested fix (or state that no material issues were found).
 
 ## Evaluate and Disposition
@@ -56,11 +56,11 @@ Treat reviewer feedback as **evidence to evaluate**, not instructions to obey. C
 
 - Edit only when you own the change (e.g., inside `atl-ship`) or the user asks; otherwise report dispositions without editing. When orchestrating, you may apply small, localized fixes directly and route non-trivial or worktree fixes back to a Builder subagent. After editing, re-run `atl-verify` (with a fresh Verifier subagent when orchestrating) before moving on.
 - Surface any `Critical` finding marked `Won't fix` verbatim in the PR and Linear summary for human review.
-- Cap review-fix cycles at **2 rounds**. Skip round 2 if fixes are trivial; when running round 2, include round-1 findings and dispositions so the fresh reviewer can challenge them. If material issues remain after round 2, stop and report them.
+- Cap review-fix cycles at **2 rounds**. After non-trivial fixes, give a fresh reviewer the updated diff, evidence and prior findings with dispositions to challenge. If material issues remain after round 2, stop and report them.
 
 ## Review Summary
 
-Report a short disposition summary suitable for a PR description or reply:
+For related changes, give one merge recommendation with reasons for the reviewed revisions and order. Hold if required evidence is missing or stale, or material findings remain open.
 
 - **Tier & Reviewers**: tier chosen, actual model and effort per lens, and any gaps in cross-family coverage.
 - **Dispositions**: bulleted list of material findings with `Fix` or `Won't fix` and a one-line rationale (or `No material findings`).
