@@ -16,10 +16,10 @@ atl-shape --> atl-ship
 
 | Skill | Role | What it does |
 | --- | --- | --- |
-| [`atl-shape`](atl-shape/SKILL.md) | Interactive shaping | Explores the codebase first, clarifies product ambiguity and non-goals with you, splits larger asks into ~1-PR Linear tickets (`blockedBy` when stacked), and writes short outcome-focused tickets. |
-| [`atl-ship`](atl-ship/SKILL.md) | Flat orchestrator execution | Coordinates implementation, independent verification, tiered review, PR creation, and Linear updates from one kickoff thread. Isolates independent tickets in fresh worktrees. |
-| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs cold, read-only layered verification (static checks, behavior/repro-first tests at public boundaries, live walkthroughs) and reports observed evidence along with anything unverified. |
-| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs fresh-context, tiered cross-model review cold against the requirements (including holistic, adversarial/security, and simplicity lenses) and records explicit `Fix` or `Won't fix` dispositions. |
+| [`atl-shape`](atl-shape/SKILL.md) | Interactive shaping | Groups work by behavior and end-to-end proof. A ticket can span several PRs. |
+| [`atl-ship`](atl-ship/SKILL.md) | Flat orchestrator execution | Keeps one Builder per behavior across tickets and PRs. Runs independent work in parallel and coordinates delivery from the kickoff thread. |
+| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs read-only checks, tests and walkthroughs. Exercises related changes together through real callers and reports evidence and gaps. |
+| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs tiered cross-model review and records `Fix` or `Won't fix` decisions. Gives one recommendation for the full diff and merge order across related PRs. |
 
 `atl-verify` and `atl-review` are used by `atl-ship` and can also be run standalone on any branch, diff, or PR. Each skill works on its own if installed individually.
 
