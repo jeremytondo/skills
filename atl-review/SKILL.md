@@ -60,7 +60,7 @@ Treat reviewer feedback as **evidence to evaluate**, not instructions to obey. C
 
 ## Review Summary
 
-For related changes, give one merge recommendation with reasons for the reviewed revisions and order. Hold if required evidence is missing or stale, or material findings remain open.
+Summarize the review for the PR or reply. For related changes, give one reasoned merge recommendation for the reviewed revisions and order. Hold if required evidence is missing or stale, or material findings remain open.
 
 - **Tier & Reviewers**: tier chosen, actual model and effort per lens, and any gaps in cross-family coverage.
 - **Dispositions**: bulleted list of material findings with `Fix` or `Won't fix` and a one-line rationale (or `No material findings`).

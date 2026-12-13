@@ -18,8 +18,8 @@ atl-shape --> atl-ship
 | --- | --- | --- |
 | [`atl-shape`](atl-shape/SKILL.md) | Interactive shaping | Groups work by behavior and end-to-end proof. A ticket can span several PRs. |
 | [`atl-ship`](atl-ship/SKILL.md) | Flat orchestrator execution | Keeps one Builder per behavior across tickets and PRs. Runs independent work in parallel and coordinates delivery from the kickoff thread. |
-| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Independently checks the combined build through real callers and reports evidence and gaps. |
-| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Reviews the full diff, evidence and merge order against the shared goal and all included tickets. Gives one recommendation for related changes. |
+| [`atl-verify`](atl-verify/SKILL.md) | Reusable playbook | Runs read-only checks, tests and walkthroughs. Exercises related changes together through real callers and reports evidence and gaps. |
+| [`atl-review`](atl-review/SKILL.md) | Reusable playbook | Runs tiered cross-model review and records `Fix` or `Won't fix` decisions. Gives one recommendation for the full diff and merge order across related PRs. |
 
 `atl-verify` and `atl-review` are used by `atl-ship` and can also be run standalone on any branch, diff, or PR. Each skill works on its own if installed individually.
 
