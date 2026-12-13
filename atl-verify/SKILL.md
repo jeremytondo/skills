@@ -27,6 +27,10 @@ Use the latest approved model at **high** effort. Resolve IDs and options via `o
 - If a check or path cannot be verified in the current environment (missing credentials, external service, hardware/UI unavailable, no existing test harness), list it under **Unverified** with the reason. Never imply coverage you did not observe.
 - Never weaken assertions, skip failing tests, or silence linters to make a check pass.
 
+## Isolate test processes
+
+Give each run its own temporary files and endpoints. Capture each child’s handle or PID at launch and arrange cleanup immediately, including on failure or timeout. Stop only children you started and can still identify. Never kill by name or pattern (`pkill`, `killall`) or stop an existing service to free a port. If ownership is unclear, leave the process running and report it.
+
 ## Layered Approach
 
 Use the repo's canonical lint, typecheck, build, test, and boot commands from `AGENTS.md`, manifests, and CI config. Do not assume a language or tooling. Run every applicable layer, scaling depth to risk:
