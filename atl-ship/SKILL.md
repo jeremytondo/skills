@@ -24,6 +24,18 @@ Read all requested tickets, comments, linked context and `AGENTS.md` before disp
 - **Dependencies.** Work in prerequisite order. If stacking, base each branch and PR on its prerequisite. Report and skip work blocked by an open external dependency or a failed prerequisite.
 - **Handoff.** Before changing Builders or handing off unfinished work, leave decisions and reasons, branches and SHAs, merge order and outstanding checks in the existing tickets or PRs so work can resume without chat history.
 
+## Mac VM checks at kickoff
+
+Apply this even to older tickets. Judge relevance from the project and change. Unrelated work skips configuration, discovery and owner questions. For relevant work run `atelier mac test-requirements --json` at the checkout root. Reuse the recorded choice and investigate only affected requirements. JSON `null` is undecided. If VM checks apply, establish clean or named with ordered permissions once. Include initial or revised `atelier.toml` in the Builder scope and PR. Report invalid settings promptly and have the Builder correct them. Never substitute clean.
+
+**Dispatch the Builder without waiting for live checks.** Alongside implementation, delegate one background task per distinct required image with `delegate_task` (async, same model and effort as Builder, no edits or further delegation). Give it the following instructions.
+
+- Use `atelier skill show mac-test` and `atelier api describe mac_test.preflight`. Call `atelier --request-timeout 40s api call mac_test.preflight 'JSON' --json` with resolved requirements plus trusted signing identifiers when available. Return silently on a match. Report missing or stale approval, incompatible tools, busy or offline hosts and other blockers immediately, with affected checks and next action.
+- For `prepare` or `refresh`, use the authorized host and pinned host ID. Inspect `mac_test.inventory` and use `mac_test.prepare` through `atelier --host HOST api call` to find or create **one** persistent request for the app and checks. Flag missing signed input early. Return the request ID so the Orchestrator can resume preparation with the Builder’s verified artifact when available. Recheck inventory after interruption or conflict. Never replace a request, change policy, approve inputs, enter credentials or activate images.
+- Notify the Orchestrator immediately when the owner can act or preparation fails. Include the app, permissions, affected checks and exact next step. Call `mac_test.console` privately with `host_id` and `request_id` when eligible. Return the authorized **Open VM Console** link only to the initiating private conversation. If unavailable, report the prerequisite and point the owner to `atelier skill show mac-test-setup`. Never open the console yourself.
+
+Relay actionable alerts immediately in the initiating private conversation. Keep links and consent material out of tickets, PRs, logs and handoffs. Continue implementation, builds and independent tests. Only dependent checks wait. Preserve the host binding and request ID privately across handoffs. Send the signed artifact to the preparation task when available. After alerting, keep a background task checking the same request via `mac_test.inventory` at a low frequency until activation, cancellation, failure or handoff. On a status change or owner response, repeat preflight and resume dependent verification as soon as ready. Never restart the ship or count a blocked check as passed.
+
 ## Execution
 
 1. **Claim.** Link each eligible issue (`link_issue` when available) and move it to the team's in-progress state. If a workflow state is missing, note it and continue. Derive missing outcomes or demos from clear intent and record assumptions under **Decisions**.

@@ -17,6 +17,14 @@ Turn an idea, request, or rough Linear issue into clear, right-sized Linear tick
 
 **Expert advisor (optional):** For a thorny architectural, data-model, or ticket-splitting tradeoff, you may consult a fresh read-only `delegate_task` on latest **Fable** via Claude (`claudeAgent`) at **high** effort (or latest **Gemini Neon** via Antigravity at **high** effort if Fable is unavailable or already running). Pass only the concrete problem, relevant code pointers, and options; evaluate its advice yourself.
 
+## Mac VM testing
+
+Judge relevance from the project and change. Skip unrelated work, including backend-only changes in mixed repositories, without configuration, discovery or owner questions. Shaping stays offline.
+
+For relevant work run `atelier mac test-requirements --json` at the checkout root. Reuse the recorded image and ordered checks. Investigate only changes to the app, signing identity or required actions. JSON `null` means undecided. Establish what needs a disposable Mac and include an initial or revised root `atelier.toml` in scope when warranted. Fix invalid declarations explicitly. Use `[mac_test]` with `image = "clean"` when no saved grants are needed, otherwise a short image name and `permissions` listing the app checks.
+
+If a grant could change, name the app and permissions now. Offer preparation during shipping or record the signed build, owner action and fresh-clone proof in the demo. Keep private links, host details and consent material out of tickets and configuration.
+
 ## Ticket Format
 
 ```markdown
