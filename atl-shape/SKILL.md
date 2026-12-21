@@ -21,7 +21,7 @@ Turn an idea, request, or rough Linear issue into clear, right-sized Linear tick
 
 Judge relevance from the project and change. Skip unrelated work, including backend-only changes in mixed repositories, without configuration, discovery or owner questions. Shaping stays offline.
 
-For relevant work run `atelier mac test-requirements --json` at the checkout root. Reuse the recorded image and ordered checks. Investigate only changes to the app, signing identity or required actions. JSON `null` means undecided. Establish what needs a disposable Mac and include an initial or revised root `atelier.toml` in scope when warranted. Fix invalid declarations explicitly. Use `[mac_test]` with `image = "clean"` when no saved grants are needed, otherwise a short image name and `permissions` listing the app checks.
+For relevant work run `atelier mac test-requirements --json` at the checkout root. Reuse the recorded image and ordered checks. Investigate only changes to the app, signing identity or required actions. Only a successful result of JSON `null` means undecided. If the command is missing, flag the need for a revision 13 CLI. Read the file locally and defer validation until that CLI is available. Establish what needs a disposable Mac and include an initial or revised root `atelier.toml` in scope when warranted. Fix invalid declarations explicitly. Use `[mac_test]` with `image = "clean"` when no saved grants are needed, otherwise a short image name and `permissions` listing the app checks.
 
 If a grant could change, name the app and permissions now. Offer preparation during shipping or record the signed build, owner action and fresh-clone proof in the demo. Keep private links, host details and consent material out of tickets and configuration.
 
