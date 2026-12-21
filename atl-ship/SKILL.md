@@ -36,7 +36,7 @@ Apply this even to older tickets. Judge relevance from the project and change. U
 
 Relay actionable alerts immediately in the initiating private conversation. Keep links and consent material out of tickets, PRs, logs and handoffs. Continue implementation, builds and independent tests. Only dependent checks wait. Preserve the host binding, request ID, expected app and checks, and prior digest privately across handoffs. Send the signed artifact to the preparation task when available. After alerting, a background task may check only the pending request’s status via `mac_test.inventory` at low frequency until it changes or work is handed off. Never poll PRs.
 
-On a status change, disappearance or owner response, repeat preflight on the pinned host. A missing request alone proves nothing. Resume only when the expected identity and checks match a ready image and a refresh has replaced the previous digest. Compare against the expected replacement digest when known. Report cancellation, failure or an unchanged or unexpected image immediately. Keep affected checks blocked and do not recreate a canceled request automatically. Never restart the ship or count a blocked check as passed.
+On a status change, disappearance or owner response, repeat preflight on the pinned host. A missing request alone proves nothing. For a first approval, resume when a ready image matches the expected identity and checks. For a refresh, also require a different digest from the previous image. In both cases, verify the expected digest when known. Report cancellation, failure or an unchanged or unexpected image immediately. Keep affected checks blocked and do not recreate a canceled request automatically. Never restart the ship or count a blocked check as passed.
 
 ## Execution
 
