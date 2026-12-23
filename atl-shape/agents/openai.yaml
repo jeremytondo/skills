@@ -1,4 +1,4 @@
 interface:
   display_name: "ATL Shape"
-  short_description: "Clarify scope and write right-sized Linear tickets"
-  default_prompt: "Use $atl-shape to explore the codebase, clarify product ambiguity and non-goals with me, and write right-sized, outcome-focused Linear ticket(s)."
+  short_description: "Turn a rough idea into a short, clear brief"
+  default_prompt: "Use $atl-shape to find the real goal behind this, agree on it with me, and write a short brief an agent can build from."
