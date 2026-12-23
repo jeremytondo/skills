@@ -1,48 +1,59 @@
 ---
 name: atl-shape
-description: Shapes a rough idea, bug report, feature request, or existing Linear issue into right-sized, outcome-focused Linear tickets. Use when asked to scope a feature, clarify requirements, write or split Linear tickets, or prepare work for autonomous execution.
+description: Trigger this only if the user says they want to shape something, such as 'shape this' or 'let's shape an idea'.
 ---
 
 # ATL Shape
 
-Turn an idea, request, or rough Linear issue into clear, right-sized Linear ticket(s) that an agent can build end-to-end without guessing at product intent.
+Help the user get from a rough idea to a clear goal, and concise definition of done.
 
-## Process
-
-1. **Explore the codebase first.** Read the relevant code, docs, `AGENTS.md`, and any referenced Linear issues before asking questions. Never ask the user what you can verify yourself.
-2. **Resolve product ambiguity, not implementation details.** Run a brief back-and-forth (usually 1-3 rounds) on what affects the outcome: user-visible behavior, important edge cases, non-goals, and how to prove the change works. Keep questions short and concrete, offer recommendations with tradeoffs, and flag contradictions with the codebase. If the request is already clear, confirm scope briefly and write the ticket.
-3. **Scope by outcome.** Default to one ticket per independently useful outcome, even across several PRs. Keep implementation, failure handling, recovery, documentation and verification together. Split only when the work delivers independent value or a concrete risk requires separate rollout. Preserve the shared goal and end-to-end demo across related tickets. Link genuine prerequisites with `blockedBy`.
-4. **Write outcome-focused tickets** using the Ticket Format below. Use plain, direct language focused on observable behavior. Avoid PRDs, exhaustive user-story lists, step-by-step plans, or brittle file paths.
-5. **Confirm and publish to Linear.** Confirm the proposed split and scope with the user, then publish: update an existing ticket in place (adding linked follow-ups if splitting) or create new tickets with any `blockedBy` relations (if Linear is unavailable, output Markdown directly). Return ticket keys, links, dependency order, and note readiness for `atl-ship`.
-
-**Expert advisor (optional):** For a thorny architectural, data-model, or ticket-splitting tradeoff, you may consult a fresh read-only `delegate_task` on latest **Fable** via Claude (`claudeAgent`) at **high** effort (or latest **Gemini Neon** via Antigravity at **high** effort if Fable is unavailable or already running). Pass only the concrete problem, relevant code pointers, and options; evaluate its advice yourself.
-
-## Mac VM testing
-
-Judge relevance from the project and change. Skip unrelated work, including backend-only changes in mixed repositories, without configuration, discovery or owner questions. Shaping stays offline.
-
-For relevant work run `atelier mac test-requirements --json` at the checkout root. Reuse the recorded image and ordered checks. Investigate only changes to the app, signing identity or required actions. Only a successful result of JSON `null` means undecided. If the command is missing, flag the need for a revision 13 CLI. Read the file locally and defer validation until that CLI is available. Establish what needs a disposable Mac and include an initial or revised root `atelier.toml` in scope when warranted. Fix invalid declarations explicitly. Use `[mac_test]` with `image = "clean"` when no saved grants are needed, otherwise a short image name and `permissions` listing the app checks.
-
-If a grant could change, name the app and permissions now. Offer preparation during shipping or record the signed build, owner action and fresh-clone proof in the demo. Keep private links, host details and consent material out of tickets and configuration.
-
-## Ticket Format
-
-```markdown
 ## Goal
 
-What changes and why (1-3 sentences).
+Work out what the user really wants and why, then write a goal so they can say "yes, that's it" or see exactly what's off. The input may be an issue, solution, or idea.
 
-## Observable Outcomes
+A good goal:
 
-- [ ] Verifiable behavior or acceptance criterion
+- Says what happens today, what should be different and why it matters.
+- Is based on facts instead of repeating the input.
+- Is short and concise, and makes sense in one read to someone who wasn't in the conversation.
+- Would still hold if the builder took a completely different approach.
+- Is one goal. If there are several, recommend how to split it up. Large work can still be one goal.
 
-## Guardrails / Out of Scope
+Bring your own judgment. Say so if you see a better goal, a simpler way to get there or a reason not to do it. Ask clarifying questions, but only if the answers aren't obvious and they could materially change the goal. Always provide a recommended answer. Agree on the goal with the user before adding the rest. If the goal is simple, provide the entire brief.
 
-- Constraints, architectural boundaries, and explicit non-goals
+## Done when
 
-## Demo / How to Prove It
+Add a few short bullets the builder can use to judge its own work. Each is a result it can observe, not a task to complete. Use a number to measure against when there is one. Mark anything only the user can judge.
 
-The checks, tests, or end-to-end walkthrough that prove the ticket is done.
+## Only when needed
+
+The builder decides how to reach the goal. Most briefs need neither of these:
+
+- **Must stay true:** something that would make the result wrong however it was built. Give the reason.
+- **Explored so far:** what was tried or learned, if it would save the builder real work. This is information, not direction. Start it with "Background only. Choose the approach you think is best, even if it isn't here."
+
+Once the user approves, save the brief where the idea came from, or create a Linear issue.
+
+## Example
+
+Rough idea:
+
+> I think it would be nice if there was an easy way to name desktops/spaces. Right now it's kinda hard to figure out what they are since they all just say Desktop.
+
+Brief:
+
+```markdown
+# Tell my Desktops apart at a glance
+
+## Goal
+
+Atelier lists my Desktops as Desktop 1, Desktop 2 and so on. The number doesn't tell me what I'm using each one for, so I have to remember or switch through them to find the right one.
+
+I want to recognize each Desktop from the list and go straight to the one I need.
+
+## Done when
+
+- I can tell what each Desktop is for without switching to it.
+- That's still true after I reorder Desktops.
+- Setting it up takes little enough effort that I keep using it. (Only I can judge this.)
 ```
-
-Keep every section short. Inline a schema, type shape, or contract only when prose alone would leave ambiguity.
