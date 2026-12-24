@@ -16,6 +16,6 @@ Make the smallest change that solves the goal. Builders choose how to implement 
 
 ## Maintenance
 
-The `atl-` prefix groups these skills in autocomplete and avoids collisions with built-in commands. Each skill has a `SKILL.md` entry point and Codex metadata in `agents/openai.yaml`.
+The `atl-` prefix groups these skills in autocomplete and avoids collisions with built-in commands. Keep it on `atl-ship`: Claude Code reserves `/ship` for its own skill and won't load a custom one with that name. Each skill has a `SKILL.md` entry point and Codex metadata in `agents/openai.yaml`.
 
 The repo-local [audit-skills](.agents/skills/audit-skills/SKILL.md) checks for useful changes in Claude Code, Codex, Antigravity, and T3 Code and files recommendations in Linear. Run it on demand or on a recurring T3 Code schedule.

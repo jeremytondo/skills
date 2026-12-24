@@ -24,4 +24,4 @@ Keep this repository's `atl-*` skills current, portable, and lean as coding-agen
 5. **File a Linear ticket (or stay quiet).**
    - If nothing warrants action, report **No actionable skill updates found** along with the harnesses checked, and stop without creating a ticket.
    - Otherwise, check open and recently closed/canceled tickets in Linear team `SKI` first. Comment on an existing open audit ticket if it already tracks the same items, and skip ideas previously rejected unless upstream docs changed.
-   - File one concise ticket in `SKI` using the `atl-shape` format (`Goal`, `Observable Outcomes`, `Guardrails / Out of Scope`, `Demo / How to Prove It`), grouping proposed changes under **Adopt**, **Delete / Simplify**, and **Compatibility & Drift** with source links. Return the ticket key and URL.
+   - File one concise ticket in `SKI` using the brief format in `atl-shape/SKILL.md`, grouping proposed changes under **Adopt**, **Delete / Simplify**, and **Compatibility & Drift** with source links. Return the ticket key and URL.
