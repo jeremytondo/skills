@@ -1,10 +1,11 @@
 ---
 name: atl-ship
-description: Use only when the user explicitly asks to ship Linear tickets through a pull request.
-disable-model-invocation: true
+description: Trigger this only when the user explicitly asks to ship something, such as 'ship ATE-123' or 'ship it'.
 ---
 
 # ATL Ship
+
+Start only on a direct request to ship. Questions about readiness or how to ship don’t count.
 
 **Make the smallest change that solves the goal and file a PR**
 

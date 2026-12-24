@@ -2,5 +2,3 @@ interface:
   display_name: "ATL Ship"
   short_description: "Take Linear tickets through implementation and PR feedback"
   default_prompt: "Use $atl-ship to take these Linear tickets to a mergeable PR."
-policy:
-  allow_implicit_invocation: false

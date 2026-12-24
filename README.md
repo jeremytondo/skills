@@ -10,7 +10,7 @@ Agree on one goal and a short **Done when** list. Shape saves the approved brief
 
 ## [ATL Ship](atl-ship/SKILL.md)
 
-> Use `$atl-ship` to ship SKI-123 and SKI-124.
+> Ship SKI-123 and SKI-124.
 
 Make the smallest change that solves the goal. Builders choose how to implement and verify their work. The orchestrator decides when extra checks or review would help and follows the PRs through CI and feedback. You decide when to merge.
 
