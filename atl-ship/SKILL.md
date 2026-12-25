@@ -29,6 +29,10 @@ Move tickets to In Progress as work starts. Delegate to one or more builders. Ru
 
 Give builders the brief and let them choose the approach. Each builder verifies their work and shows what they observed.
 
+When seeing the result would help someone review it, have builders capture it during verification. Use before-and-after screenshots for visible changes or a short walkthrough when the interaction or timing matters. Use safe test data and keep private details out of frame.
+
+Save captures with descriptive names in a fresh temporary directory per change, outside the repo. Each builder hands back absolute paths and a sentence about what the files show. Make sure the agent filing the PR can read them, especially across machines.
+
 ## Judge the result
 
 Decide whether the evidence satisfies **Done when**, including how related changes work together.
@@ -37,9 +41,9 @@ Use independent verification, review, or simplification only when it would help.
 
 ## Deliver
 
-Open the PRs, link them in Linear, and move the tickets to In Review.
+Use `atl-pr` to open each PR. Pass along the brief, key decisions and their rationale, verification results, and any captures for that change. Link the PRs in Linear and move the tickets to In Review.
 
-Use T3’s PR watch to follow CI and address any issues that arise.
+Use T3’s PR watch to follow CI and address any issues that arise. If a fix changes what the captures show, refresh the evidence and update the PR with `atl-pr`.
 
 Hand back the PR links when the changes are verified, required checks pass, and the PRs are ready to merge. Leave merging to the user.
 

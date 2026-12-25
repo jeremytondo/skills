@@ -1,0 +1,4 @@
+interface:
+  display_name: "ATL PR"
+  short_description: "Write a PR you can review from the description alone"
+  default_prompt: "Use $atl-pr to draft a title and description for this branch so I can decide whether to approve it."

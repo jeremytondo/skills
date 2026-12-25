@@ -1,6 +1,6 @@
 # skills
 
-Two coding-agent skills for T3 Code. Use either on its own or ship a brief you shaped earlier.
+Three coding-agent skills for T3 Code. Shape and PR work independently. Ship uses PR to carry the goal and verification results through review.
 
 ## [ATL Shape](atl-shape/SKILL.md)
 
@@ -13,6 +13,12 @@ Agree on one goal and a short **Done when** list. Shape saves the approved brief
 > Ship SKI-123 and SKI-124.
 
 Make the smallest change that solves the goal. Builders choose how to implement and verify their work. The orchestrator decides when extra checks or review would help and follows the PRs through CI and feedback. You decide when to merge.
+
+## [ATL PR](atl-pr/SKILL.md)
+
+> Draft a PR description for this branch.
+
+Decide whether to approve from the description alone. See what changed and why, which choices mattered, how the result was verified, and what still needs your judgment.
 
 ## Maintenance
 
